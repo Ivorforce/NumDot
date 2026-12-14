@@ -21,18 +21,17 @@ Upcoming Changes (main branch)
 
 - ``NDArray.get`` and ``NDArray.set`` are renamed to ``get_at`` and ``set_at``, with the same arguments. Godot 4.8 no longer allows the old names, because they clash with ``Object.get`` and ``Object.set``. They are deprecated, but still work on Godot 4.7 and older.
 - Android builds are 16 KB page-aligned, as required by Google Play for apps targeting newer Android versions.
+- Combining an integer array with a GDScript ``float`` now gives a ``float64`` result, like numpy. ``nd.multiply(int_arr, 0.5)`` used to multiply by ``0``. Similarly, ``Bool`` arrays combined with an ``int`` or ``float`` are no longer limited to ``Bool`` values. Other cases are unchanged, e.g. ``nd.add(uint8_arr, 5)`` stays ``uint8``.
 
 **Fixed**
 
-- ``nd.where`` with GDScript scalar branches returns the branches' dtype instead of ``Bool``. ``nd.where(cond, 1.0, 0.0)`` used to return the condition itself; it now returns a ``float64`` array (the condition no longer participates in type promotion).
+- ``nd.where(cond, 1.0, 0.0)`` returns a ``float64`` array instead of a ``Bool`` array.
 - ``nd.where`` supports complex arrays for ``x`` and ``y`` (used to return ``null``).
-- ``nd.reshape`` errors when the requested shape doesn't match the array's element count (including a ``-1`` entry that doesn't divide evenly), matching numpy. It used to silently return an array claiming the new shape while backed by too little memory — writing to it (e.g. via ``assign_sum``) corrupted the heap and crashed.
-- ``nd.is_close`` and ``ndb.all_close`` respect ``rtol``, ``atol`` and ``equal_nan``. They used to be read as garbage, so results were wrong for any non-trivial tolerance.
+- ``nd.reshape`` errors when the new shape doesn't fit the number of elements. It used to return a broken array that could crash Godot.
+- ``nd.is_close`` and ``ndb.all_close`` respect ``rtol``, ``atol`` and ``equal_nan`` (used to give wrong results).
 - ``nd.fft`` no longer crashes.
-- ``nd.pow`` returns ``1`` for any base raised to ``0`` and for ``1`` raised to any exponent, matching numpy. On larger arrays ``nd.pow(0, 0)`` used to return ``0``, and ``nan`` or ``inf`` operands returned ``nan``.
-- ``nd.pow`` is exact for whole numbers. On larger arrays, integer results used to be off by one (``nd.pow(3, 2)`` returned ``8``) and float results slightly below the true value (``8.999...``). Integer results also stay exact beyond 2^53.
-- ``nd.pow`` errors when an integer is raised to a negative integer, as numpy does (used to return meaningless values). Pass a ``float`` exponent to get fractional results.
-- A GDScript ``float`` combined with an integer or ``Bool`` array, or an ``int`` with a ``Bool`` array, promotes the result like numpy instead of being cast to the array's dtype first. ``nd.multiply(int_arr, 0.5)`` used to multiply by ``0``; it now returns ``float64``. Scalars that fit the array's kind still adopt its dtype (``nd.add(uint8_arr, 5)`` stays ``uint8``).
+- ``nd.pow`` returns correct results for whole numbers, ``nan``, ``inf`` and exponents of ``0``. On larger arrays, ``nd.pow(3, 2)`` could return ``8``, and ``nd.pow(0, 0)`` returned ``0``.
+- ``nd.pow`` errors when raising an integer to a negative integer, like numpy (used to return meaningless values). Use a ``float`` exponent instead.
 
 Version 0.12 - 2026-06-17
 -------------------------

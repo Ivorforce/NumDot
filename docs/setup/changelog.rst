@@ -35,6 +35,7 @@ Version 0.13 - 2026-12-14
 - ``nd.is_close`` and ``ndb.all_close`` respect ``rtol``, ``atol`` and ``equal_nan`` (used to give wrong results).
 - ``nd.fft`` no longer crashes.
 - ``nd.pow`` returns correct results for whole numbers, ``nan``, ``inf`` and exponents of ``0``. On larger arrays, ``nd.pow(3, 2)`` could return ``8``, and ``nd.pow(0, 0)`` returned ``0``.
+- ``nd.atan2`` returns correct results when both inputs are ``0`` or both are infinite. On larger arrays, it returned ``nan``.
 - ``nd.pow`` errors when raising an integer to a negative integer, like numpy (used to return meaningless values). Use a ``float`` exponent instead.
 
 Version 0.12 - 2026-06-17

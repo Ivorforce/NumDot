@@ -87,8 +87,13 @@ if ARGUMENTS.get("ndk_version", None) is None:
     # Need a newer ndk version for C++20 (r26+)
     ARGUMENTS["ndk_version"] = "28.1.13356709"
 
+if ARGUMENTS.get("use_hot_reload", None) is None:
+    # godot-cpp disables hot reload by default, but our .gdextension declares the library reloadable.
+    ARGUMENTS["use_hot_reload"] = ARGUMENTS.get("target", "template_debug") != "template_release"
+
 # Load godot-cpp
-godot_cpp_env = SConscript("godot-cpp/SConstruct", {"customs": customs})
+# api_version is the default Godot version to target. It should match compatibility_minimum in numdot.gdextension.
+godot_cpp_env = SConscript("godot-cpp/SConstruct", {"customs": customs, "api_version": "4.3"})
 
 env = godot_cpp_env.Clone()
 for opt in opts.options:

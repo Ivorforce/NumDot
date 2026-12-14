@@ -26,7 +26,9 @@ import tempfile
 import urllib.request
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
-GODOT_RAW = "https://raw.githubusercontent.com/godotengine/godot/master"
+# Pinned so the output only changes when we bump it. Newer versions may emit
+# directives that our Sphinx setup does not define.
+GODOT_RAW = "https://raw.githubusercontent.com/godotengine/godot/4.7-stable"
 HELPERS = [
 	("doc/tools/make_rst.py", "make_rst.py"),
 	("misc/utility/color.py", "misc/utility/color.py"),

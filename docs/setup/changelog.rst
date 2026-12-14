@@ -13,6 +13,29 @@ Here you will find the release notes for each version of the library. Each secti
 .. Upcoming Changes (main branch)
 .. ------------------------------
 
+Version 0.13 - 2026-12-14
+-------------------------
+
+**Added**
+
+- ``nd.cummax`` and ``nd.cummin`` compute the cumulative maximum and minimum along an axis (or over the flattened input when ``axis`` is null), keeping the input's dtype. On ``Bool`` arrays they act as cumulative "any" and "all".
+
+**Changed**
+
+- ``NDArray.get`` and ``NDArray.set`` are renamed to ``get_at`` and ``set_at``, with the same arguments. Godot 4.8 no longer allows the old names, because they clash with ``Object.get`` and ``Object.set``. They are deprecated, but still work on Godot 4.7 and older.
+- Android builds are 16 KB page-aligned, as required by Google Play for apps targeting newer Android versions.
+- Combining an integer array with a GDScript ``float`` now gives a ``float64`` result, like numpy. ``nd.multiply(int_arr, 0.5)`` used to multiply by ``0``. Similarly, ``Bool`` arrays combined with an ``int`` or ``float`` are no longer limited to ``Bool`` values. Other cases are unchanged, e.g. ``nd.add(uint8_arr, 5)`` stays ``uint8``.
+
+**Fixed**
+
+- ``nd.where(cond, 1.0, 0.0)`` returns a ``float64`` array instead of a ``Bool`` array.
+- ``nd.where`` supports complex arrays for ``x`` and ``y`` (used to return ``null``).
+- ``nd.reshape`` errors when the new shape doesn't fit the number of elements. It used to return a broken array that could crash Godot.
+- ``nd.is_close`` and ``ndb.all_close`` respect ``rtol``, ``atol`` and ``equal_nan`` (used to give wrong results).
+- ``nd.fft`` no longer crashes.
+- ``nd.pow`` returns correct results for whole numbers, ``nan``, ``inf`` and exponents of ``0``. On larger arrays, ``nd.pow(3, 2)`` could return ``8``, and ``nd.pow(0, 0)`` returned ``0``.
+- ``nd.pow`` errors when raising an integer to a negative integer, like numpy (used to return meaningless values). Use a ``float`` exponent instead.
+
 Version 0.12 - 2026-06-17
 -------------------------
 

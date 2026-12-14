@@ -13,6 +13,25 @@
 #include "xtensor/core/xoperation.hpp"
 #include "godot_cpp/core/error_macros.hpp"  // for WARN_PRINT_ONCE
 
+// xtensor/xsimd workarounds for bool and complex element types
+// =============================================================
+// Two upstream defects require workarounds in this file:
+//
+// 1. xsimd has no batch<bool> (acknowledged unsupported:
+//    https://github.com/xtensor-stack/xsimd/issues/945), yet xtensor's
+//    assignment layer opts bool into SIMD anyway (xassign.hpp,
+//    simd_size_impl). Depending on the instantiation path this either
+//    miscomputes (https://github.com/Ivorforce/NumDot/issues/123) or fails to
+//    compile (https://github.com/xtensor-stack/xtensor/issues/2733).
+//    Workaround: route bool data through uint8_t (identical memory layout) so
+//    SIMD uses the uint8 kernels — see vcast() and where_expr().
+//
+// 2. xtl::select is constrained to std::is_scalar types, so the scalar path
+//    of xt::where (xt::detail::conditional_ternary) does not compile for
+//    std::complex. xsimd's complex select() overload would resolve fine; it's
+//    the scalar fallback that's missing. Workaround: select_nosimd replaces
+//    the ternary for complex operands.
+
 namespace va::op {
 	// Spec (array-api): if x2 >= bit_count, the result is 0. Shifting into the
 	// sign bit is UB in C++, so for signed types the safe range stops one short.
@@ -41,10 +60,24 @@ namespace va::op {
 		}
 	};
 
+	// Plain C++ semantics, not xsimd: ~bool integer-promotes (~true == -2,
+	// still truthy), so bool needs logical not.
 	struct bitwise_not_boolsafe {
 		template <class T1>
 		constexpr std::decay_t<T1> operator()(T1&& arg1) const { return ~arg1; }
 		constexpr bool operator()(bool arg1) const { return !arg1; }
+	};
+
+	struct select_nosimd {
+		// Replaces xt::detail::conditional_ternary for complex operands: its
+		// scalar path calls xtl::select, which has no overload for
+		// std::complex (workaround note 2 at the top of this file). Having no
+		// simd_apply keeps the whole ternary scalar, which also sidesteps the
+		// SIMD load of the bool condition (note 1).
+		template <class B, class A1, class A2>
+		constexpr auto operator()(const B& cond, const A1& v1, const A2& v2) const noexcept {
+			return cond ? v1 : v2;
+		}
 	};
 
 	struct round_fun {
@@ -72,6 +105,40 @@ namespace va::op {
 	struct copysign_fun {
 		template <class T1, class T2>
 		constexpr std::decay_t<T1> operator()(T1 arg1, T2 arg2) const { return std::copysign(arg1, static_cast<T1>(arg2)); }
+	};
+
+	// xsimd's batched pow computes exp(b * log(a)). It misses the special values
+	// (0 ** 0 gives 0; nan ** 0 and 1 ** nan give nan;
+	// https://github.com/xtensor-stack/xsimd/issues/1458) and lands a few ULP
+	// off exactly representable results (3. ** 2. gives 8.999...;
+	// https://github.com/xtensor-stack/xsimd/issues/1459). xtensor loads integer
+	// operands into that same double kernel, so the cast back truncates
+	// (3 ** 2 gives 8). Having no simd_apply keeps pow on std::pow, and integers
+	// on exact squaring.
+	struct pow_fun {
+		template <class T1, class T2>
+		constexpr auto operator()(const T1& base, const T2& exponent) const {
+			using R = std::common_type_t<T1, T2>;
+			if constexpr (std::is_integral_v<R>) {
+				// uint64 arithmetic wraps on overflow like numpy, without the UB
+				// of signed (or int-promoted uint16) multiplication.
+				uint64_t result = 1;
+				uint64_t factor = static_cast<uint64_t>(static_cast<R>(base));
+				for (uint64_t e = static_cast<uint64_t>(static_cast<R>(exponent)); e != 0; e >>= 1) {
+					if (e & 1) result *= factor;
+					factor *= factor;
+				}
+				return static_cast<R>(result);
+			}
+			else {
+				if constexpr (xtl::is_complex<R>::value) {
+					// Complex std::pow evaluates exp(b * log(a)), which is nan for
+					// 0 ** 0. Like numpy, anything to the power of zero is one.
+					if (exponent == R(0)) return R(1);
+				}
+				return std::pow(static_cast<R>(base), static_cast<R>(exponent));
+			}
+		}
 	};
 
 	struct floor_divide_fun {
@@ -309,6 +376,21 @@ namespace va::op {
 		return xt::median(t1, axes[0]);
 	}
 
+	// xtensor has no cummax/cummin, but its accumulate machinery composes them
+	// from a binary functor. The init functor must carry a concrete value type;
+	// the default accumulator_identity<void> fails to compile.
+	template <class BF, class E>
+	auto cumulate(E&& e) {
+		using value_type = typename std::decay_t<E>::value_type;
+		return xt::accumulate(xt::make_xaccumulator_functor(BF(), xt::detail::accumulator_identity<value_type>()), std::forward<E>(e));
+	}
+
+	template <class BF, class E>
+	auto cumulate(E&& e, std::ptrdiff_t axis) {
+		using value_type = typename std::decay_t<E>::value_type;
+		return xt::accumulate(xt::make_xaccumulator_functor(BF(), xt::detail::accumulator_identity<value_type>()), std::forward<E>(e), axis);
+	}
+
 	template <class VWrite, class I>
 	auto vcast(const I& cvalue) {
 		using VRead = typename I::value_type;
@@ -335,9 +417,8 @@ namespace va::op {
 			return xt::xscalar<VWrite>();  // To give us a return type.
 		}
 #ifdef XTENSOR_USE_XSIMD
-		// For some reason, bool - to - bool assignments are broken in xsimd
-		// TODO Should make this reproducible, I haven't managed so far.
-		// See https://github.com/Ivorforce/NumDot/issues/123
+		// bool ← bool: SIMD assignment miscomputes (workaround note 1 at the
+		// top of this file); write through uint8 instead.
 		else if constexpr (std::is_same_v<VWrite, bool> && std::is_same_v<VRead, bool>) {
 			return xt::cast<uint8_t>(cvalue);
 		}
@@ -411,10 +492,10 @@ inline void UFUNC_NAME(R& ret, const A& a, const B& b, const va::axes_type* axes
 namespace va::vfunc::impl {
 	IMPLEMENT_INPLACE_VFUNC(fill, xt::xscalar(*static_cast<typename R::value_type*>(fill_value)), void* fill_value)
 	IMPLEMENT_UNARY_VFUNC(assign, va::op::vcast<typename R::value_type>(a))
-	IMPLEMENT_INPLACE_VFUNC(fill_random_float, xt::random::rand<typename R::value_type>(ret.shape(), 0, 1, engine), xt::random::default_engine_type& engine)
+	IMPLEMENT_INPLACE_VFUNC(fill_random_float, xt::random::rand<typename R::value_type>(ret.shape(), 0, 1, *engine), xt::random::default_engine_type* engine)
 
 	template<typename R>
-	inline void fill_random_int(R& ret, xt::random::default_engine_type& engine, long long low, long long high) {
+	inline void fill_random_int(R& ret, xt::random::default_engine_type* engine, long long low, long long high) {
 		using T = typename R::value_type;
 		// TODO Should automatically figure out somehow which are supported, not hardcode it...
 #ifdef _WIN32
@@ -432,9 +513,9 @@ namespace va::vfunc::impl {
 		// Unix supports all integrals except bool
 		using TRandom = std::conditional_t<std::is_same_v<T, bool>, uint8_t, T>;
 #endif
-		va::broadcasting_assign_typesafe(ret, xt::random::randint<TRandom>(ret.shape(), low, high, engine));
+		va::broadcasting_assign_typesafe(ret, xt::random::randint<TRandom>(ret.shape(), low, high, *engine));
 	}
-	IMPLEMENT_INPLACE_VFUNC(fill_random_normal, xt::random::randn<typename R::value_type>(ret.shape(), 0, 1, engine), xt::random::default_engine_type& engine)
+	IMPLEMENT_INPLACE_VFUNC(fill_random_normal, xt::random::randn<typename R::value_type>(ret.shape(), 0, 1, *engine), xt::random::default_engine_type* engine)
 
 	IMPLEMENT_INPLACE_VFUNC(fill_consecutive, va::op::consecutive<R>(start, step, num), const void* start, const void* step, std::size_t num)
 
@@ -461,7 +542,28 @@ namespace va::vfunc::impl {
 	IMPLEMENT_BINARY_VFUNC(divide, xt::detail::make_xfunction<va::op::divide_fun>(va::promote::to_num(a), va::promote::to_num(b)))
 	IMPLEMENT_BINARY_VFUNC(floor_divide, xt::detail::make_xfunction<va::op::floor_divide_fun>(va::promote::to_num(a), va::promote::to_num(b)))
 	IMPLEMENT_BINARY_VFUNC(remainder, xt::remainder(va::promote::to_num(a), va::promote::to_num(b)))
-	IMPLEMENT_BINARY_VFUNC(pow, xt::pow(va::promote::to_num(a), va::promote::to_num(b)))
+
+	// An integer raised to a negative integer has no integer result (numpy
+	// raises as well), so reject it before anything is written to ret.
+	template <typename R, typename A, typename B>
+	inline void pow(R& ret, const A& a, const B& b) {
+		using VA = va::promote::value_type_v<A>;
+		using VB = va::promote::value_type_v<B>;
+		if constexpr (std::is_integral_v<VA> && std::is_integral_v<VB> && std::is_signed_v<VB>) {
+			bool any_negative;
+			if constexpr (std::is_arithmetic_v<B>) {
+				any_negative = b < 0;
+			}
+			else {
+				any_negative = std::any_of(b.begin(), b.end(), [](const VB exponent) { return exponent < 0; });
+			}
+			if (any_negative) {
+				throw std::runtime_error("Integers to negative integer powers are not allowed.");
+			}
+		}
+		va::broadcasting_assign_typesafe(ret, xt::detail::make_xfunction<va::op::pow_fun>(a, b));
+	}
+
 	IMPLEMENT_BINARY_VFUNC(minimum, xt::minimum(a, b))
 	IMPLEMENT_BINARY_VFUNC(maximum, xt::maximum(a, b))
 	IMPLEMENT_BINARY_VFUNC(hypot, xt::hypot(va::promote::to_num(a), va::promote::to_num(b)))
@@ -478,6 +580,10 @@ namespace va::vfunc::impl {
 	IMPLEMENT_UNARY_RFUNC(prod, xt::prod<typename R::value_type>(a)(), xt::prod<typename R::value_type>(a, *axes))
 	IMPLEMENT_UNARY_AFUNC(cumsum, xt::cumsum<typename R::value_type>(a), xt::cumsum<typename R::value_type>(a, (*axes)[0]))
 	IMPLEMENT_UNARY_AFUNC(cumprod, xt::cumprod<typename R::value_type>(a), xt::cumprod<typename R::value_type>(a, (*axes)[0]))
+	// Accumulated via the same functors that back maximum/minimum, including
+	// their NaN behavior.
+	IMPLEMENT_UNARY_AFUNC(cummax, va::op::cumulate<xt::math::maximum<void>>(a), va::op::cumulate<xt::math::maximum<void>>(a, (*axes)[0]))
+	IMPLEMENT_UNARY_AFUNC(cummin, va::op::cumulate<xt::math::minimum<void>>(a), va::op::cumulate<xt::math::minimum<void>>(a, (*axes)[0]))
 	IMPLEMENT_UNARY_VFUNC(diff, xt::diff(a, n, axis), std::size_t n, std::ptrdiff_t axis)
 	IMPLEMENT_UNARY_RFUNC(mean, xt::mean(a)(), xt::mean(a, *axes))
 	IMPLEMENT_UNARY_RFUNC(median, xt::median(a), va::op::median(a, *axes))
@@ -538,11 +644,21 @@ namespace va::vfunc::impl {
 	IMPLEMENT_UNARY_VFUNC(isfinite, xt::isfinite(va::promote::to_num(a)))
 	IMPLEMENT_UNARY_VFUNC(isinf, xt::isinf(va::promote::to_num(a)))
 
-	// Cast cond from bool to uint8_t (same memory layout) so the SIMD load uses
-	// the uint8 path instead of the broken bool path; comparison to 0 then
-	// produces a bool batch via the operation itself (cf. issue #123).
+	// Cast cond from bool to uint8_t so the SIMD load uses the uint8 kernels
+	// (workaround note 1 at the top of this file); comparison to 0 then
+	// produces a bool batch via the operation itself. Complex operands bypass
+	// conditional_ternary entirely via select_nosimd (note 2).
+	template <typename A, typename B>
+	inline auto where_expr(const compute_case<bool*>& cond, const A& a, const B& b) {
+		if constexpr (xtl::is_complex<typename A::value_type>::value || xtl::is_complex<typename B::value_type>::value) {
+			return xt::detail::make_xfunction<va::op::select_nosimd>(cond, a, b);
+		}
+		else {
+			return xt::where(xt::not_equal(xt::cast<uint8_t>(cond), static_cast<uint8_t>(0)), a, b);
+		}
+	}
 	IMPLEMENT_BINARY_VFUNC(where,
-		xt::where(xt::not_equal(xt::cast<uint8_t>(*cond_ptr), static_cast<uint8_t>(0)), a, b),
+		where_expr(*cond_ptr, a, b),
 		const compute_case<bool*>* cond_ptr)
 	IMPLEMENT_BINARY_VFUNC(is_close, xt::isclose(va::promote::to_num(a), va::promote::to_num(b), rtol, atol, equal_nan), double rtol, double atol, bool equal_nan)
 	IMPLEMENT_BINARY_VFUNC(array_equiv, xt::xscalar<bool>(xt::all(xt::equal(a, b))))
@@ -551,8 +667,8 @@ namespace va::vfunc::impl {
 	IMPLEMENT_UNARY_VFUNC(fft, xt::fft::fft(std::forward<decltype(a)>(a), axis), std::ptrdiff_t axis)
 	IMPLEMENT_UNARY_VFUNC(
 		pad,
-		xt::pad(std::forward<decltype(a)>(a), pad_width, pad_mode, *static_cast<typename A::value_type*>(pad_value)),
-		std::vector<std::vector<std::size_t>>& pad_width,
+		xt::pad(std::forward<decltype(a)>(a), *pad_width, pad_mode, *static_cast<typename A::value_type*>(pad_value)),
+		const std::vector<std::vector<std::size_t>>* pad_width,
 		xt::pad_mode pad_mode,
 		void* pad_value
 	)

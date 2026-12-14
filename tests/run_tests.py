@@ -4,8 +4,9 @@ import importlib
 from dataclasses import dataclass
 from typing import Optional
 
+import csv
+
 import numpy as np
-import pandas as pd
 import os
 
 import argparse
@@ -345,8 +346,11 @@ import time
 _timer = time.perf_counter
 """
 
-	test_code_nd = "extends RefCounted\n\n"
-	test_code_gd = "extends RefCounted\n\n"
+	# Explicit preload instead of the TestUtil class_name global: scripts loaded
+	# via GDScript.set_source_code don't resolve global classes on Godot 4.4+.
+	script_prologue = "extends RefCounted\n\nconst TestUtil = preload(\"res://tests/test_util.gd\")\n\n"
+	test_code_nd = script_prologue
+	test_code_gd = script_prologue
 
 	tests: list[Test] = []
 
@@ -555,7 +559,12 @@ func run():
 
 			result_columns["numpy"] = run_numpy_benchmark()
 
-		pd.DataFrame(result_columns).to_csv(gen_folder / "benchmark.csv")
+		row_names = list(dict.fromkeys(name for column in result_columns.values() for name in column))
+		with open(gen_folder / "benchmark.csv", "w", newline="") as f:
+			writer = csv.writer(f)
+			writer.writerow([""] + list(result_columns))
+			for name in row_names:
+				writer.writerow([name] + [column.get(name, "") for column in result_columns.values()])
 		print(gen_folder / "benchmark.csv")
 
 if __name__ == "__main__":

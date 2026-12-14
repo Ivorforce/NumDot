@@ -32,7 +32,7 @@ Consider the following example:
     var vectors := nd.zeros([1000, 2])
     for i in vectors.shape()[0]:
         var prog := i / 10.0
-        vectors.set(Vector2(sin(prog), cos(prog)), i)
+        vectors.set_at(Vector2(sin(prog), cos(prog)), i)
 
 With vectorization, it would execute much, much faster:
 
@@ -40,8 +40,8 @@ With vectorization, it would execute much, much faster:
 
     var vectors := nd.stack([1000, 2])
     var prog := nd.divide(nd.arange(1000), 10)
-    vectors.set(nd.sin(prog), &":", 0)
-    vectors.set(nd.cos(prog), &":", 1)
+    vectors.set_at(nd.sin(prog), &":", 0)
+    vectors.set_at(nd.cos(prog), &":", 1)
 
 As a rule of thumb: The fewer calls you make to NumDot, the faster your algorithm executes.
 
@@ -83,7 +83,7 @@ Godot Conversions
 .. code-block:: gdscript
 
     # Slow: This access creates an intermediate 0-D tensor.
-    var f: float = array.get(5).to_float()
+    var f: float = array.get_at(5).to_float()
 
     # Fast: This access directly returns a float.
     var f: float = array.get_float(5)

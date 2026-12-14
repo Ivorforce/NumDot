@@ -26,20 +26,20 @@ func initialize() -> void:
 	x = nd.linspace(params.xmin, params.xmax, params.num_points)
 
 	u = nd.zeros(params.num_points + 2)
-	u_rng = u.get(rng)
-	u_from_2 = u.get(nd.from(2))
-	u_to_num_points = u.get(nd.to(params.num_points))
+	u_rng = u.get_at(rng)
+	u_from_2 = u.get_at(nd.from(2))
+	u_to_num_points = u.get_at(nd.to(params.num_points))
 
 	uprev = nd.zeros(params.num_points + 2)
-	uprev_rng = uprev.get(rng)
+	uprev_rng = uprev.get_at(rng)
 	
 	# tmp arrays
 	tmp1 = nd.zeros(params.num_points)
 	tmp2 = nd.zeros(params.num_points)
 
 	# initial condition
-	u_rng.set(params.u)
-	uprev_rng.set(params.uprev)
+	u_rng.set_at(params.u)
+	uprev_rng.set_at(params.uprev)
 	
 	# Other variables
 	rsq = nd.array((params.wave_speed * (1/params.frame_rate/params.num_steps_per_frame) / params.dx)**2)
@@ -53,12 +53,12 @@ func simulation_step(delta: float) -> void:
 		tmp2.assign_add(u_from_2, u_to_num_points)
 		tmp2.assign_multiply(rsq, tmp2)
 
-		uprev.set(u)
+		uprev.set_at(u)
 		u_rng.assign_add(tmp1, tmp2)
 
 		# boundary condition
-		if params.bc_left: u.set(u.get(1), 0); uprev.set(uprev.get(1), 0)
-		if params.bc_right: u.set(u.get(params.num_points), params.num_points+1); uprev.set(uprev.get(params.num_points), params.num_points+1)
+		if params.bc_left: u.set_at(u.get_at(1), 0); uprev.set_at(uprev.get_at(1), 0)
+		if params.bc_right: u.set_at(u.get_at(params.num_points), params.num_points+1); uprev.set_at(uprev.get_at(params.num_points), params.num_points+1)
 
 func on_draw() -> void:
 	for idx in params.draw_array.size():

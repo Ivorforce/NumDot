@@ -45,10 +45,10 @@ public:
 
 	// Mathematical Constants
 	static constexpr double pi = 3.141592653589793;
-    static constexpr double e = 2.718281828459045;
-    static constexpr double euler_gamma = 0.5772156649015329;
-    static constexpr double inf = std::numeric_limits<double>::infinity();
-    static constexpr double nan = std::numeric_limits<double>::quiet_NaN();
+	static constexpr double e = 2.718281828459045;
+	static constexpr double euler_gamma = 0.5772156649015329;
+	static constexpr double inf = std::numeric_limits<double>::infinity();
+	static constexpr double nan = std::numeric_limits<double>::quiet_NaN();
 
 	static constexpr double get_pi() { return pi; }
 	static constexpr double get_e() { return e; }
@@ -189,6 +189,8 @@ public:
 	static Ref<NDArray> prod(const Variant& a, const Variant& axes);
 	static Ref<NDArray> cumsum(const Variant& a, const Variant& axis);
 	static Ref<NDArray> cumprod(const Variant& a, const Variant& axis);
+	static Ref<NDArray> cummax(const Variant& a, const Variant& axis);
+	static Ref<NDArray> cummin(const Variant& a, const Variant& axis);
 	static Ref<NDArray> diff(const Variant& a, int64_t n = 1, int64_t axis = -1);
 	static TypedArray<NDArray> meshgrid(const Variant& arrays, const StringName& indexing);
 	static Ref<NDArray> mean(const Variant& a, const Variant& axes);

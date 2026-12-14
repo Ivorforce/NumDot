@@ -3,18 +3,18 @@ NumPy;xtensor;NumDot;Notes
 ``a.size``;``a.size()``;``a.size()``;
 ``a.ndim``;``a.dimension()``;``a.ndim()``;
 ``a[0]``;"| ``xt::view(a, { 0 })``
-| ``a(0)`` ";"| ``a.get(0)``
+| ``a(0)`` ";"| ``a.get_at(0)``
 | ``a.get_int(0)``
 | ``a.get_float(0)``";Create a view, or return an element of the tensor.
 ``a[0] = b``;"| ``xt::view(a, { 0 }) = b``
-| ``a(0) = b`` ";"| ``a.set(b, 0)``";Update a slice of a tensor.
-``a[:]``;``xt::view(a, { xt::all() })``;``a.get(&":")``;Select all elements.
-``a[None]``;``xt::view(a, { xt::newaxis() })``;"``a.get(&""newaxis"")``, ``a.get(null)``";Insert new axis.
-``a[..., 0]``;``xt::view(a, { xt::ellipsis(), 0 })``;"``a.get(&""..."", 0)``";Ellipsis stands in for all other dimensions.
-``a[2:]``;``xt::view(a, { 2|_ })``;``a.get(nd.from(2))``;Select elements starting at index 2.
-``a[:2]``;``xt::view(a, { _|2 })``;``a.get(nd.to(2))``;Select elements ending at index 2.
-``a[2:4]``;``xt::view(a, { 2|4 })``;``a.get(nd.range(2, 4))``;Select elements starting at index 2, ending at index 4.
-``a[2:40:2]``;``xt::view(a, { 2|40|2 })``;``a.get(nd.range(2, 40, 2))``;Select every second element, starting at index 2, ending at index 4.
+| ``a(0) = b`` ";"| ``a.set_at(b, 0)``";Update a slice of a tensor.
+``a[:]``;``xt::view(a, { xt::all() })``;``a.get_at(&":")``;Select all elements.
+``a[None]``;``xt::view(a, { xt::newaxis() })``;"``a.get_at(&""newaxis"")``, ``a.get_at(null)``";Insert new axis.
+``a[..., 0]``;``xt::view(a, { xt::ellipsis(), 0 })``;"``a.get_at(&""..."", 0)``";Ellipsis stands in for all other dimensions.
+``a[2:]``;``xt::view(a, { 2|_ })``;``a.get_at(nd.from(2))``;Select elements starting at index 2.
+``a[:2]``;``xt::view(a, { _|2 })``;``a.get_at(nd.to(2))``;Select elements ending at index 2.
+``a[2:4]``;``xt::view(a, { 2|4 })``;``a.get_at(nd.range(2, 4))``;Select elements starting at index 2, ending at index 4.
+``a[2:40:2]``;``xt::view(a, { 2|40|2 })``;``a.get_at(nd.range(2, 40, 2))``;Select every second element, starting at index 2, ending at index 4.
 "| ``a + b``
 | ``np.add(a, b)``";``a + b``;``nd.add(a, b)``;
 "| ``a - b``

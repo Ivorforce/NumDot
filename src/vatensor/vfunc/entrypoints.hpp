@@ -108,6 +108,8 @@ namespace va {
 	DEFINE_RFUNC_CALLER_UNARY0(prod)
 	DEFINE_AFUNC_CALLER_UNARY0(cumsum)
 	DEFINE_AFUNC_CALLER_UNARY0(cumprod)
+	DEFINE_AFUNC_CALLER_UNARY0(cummax)
+	DEFINE_AFUNC_CALLER_UNARY0(cummin)
 
 	inline void diff(VStoreAllocator& allocator, const VArrayTarget& target, const VData& a, std::size_t n, std::ptrdiff_t axis) {
 		const auto& in_shape = va::shape(a);
@@ -237,7 +239,7 @@ namespace va {
 		va::VScalar cast_scalar = static_cast_scalar(pad_value, a.dtype());
 		void* pad_value_ptr = va::_call::get_value_ptr(cast_scalar);
 
-		_call_vfunc_unary(allocator, vfunc::tables::pad, target, result_shape, a.data, pad_width, std::move(pad_mode), std::move(pad_value_ptr));
+		_call_vfunc_unary(allocator, vfunc::tables::pad, target, result_shape, a.data, &pad_width, std::move(pad_mode), std::move(pad_value_ptr));
 	}
 
 	inline void pad(VStoreAllocator& allocator, const VArrayTarget& target, const VArray& a, const std::vector<std::size_t>& pad_width, xt::pad_mode pad_mode, VScalar pad_value) {

@@ -531,7 +531,7 @@ func run():
 				raise
 			except Exception as e:
 				print(f"[{test.name}] Error comparing test results: {e}")
-				skipped_tests_num += 1
+				failed_tests_num += 1
 				continue
 
 		print("Tests completed.")

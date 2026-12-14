@@ -141,6 +141,17 @@ namespace va::op {
 		}
 	};
 
+	// xsimd's batched atan2 evaluates atan(|y / x|), which is nan when both
+	// operands are zero or both are infinite. Having no simd_apply keeps atan2
+	// on std::atan2, which handles these cases.
+	struct atan2_fun {
+		template <class T1, class T2>
+		constexpr auto operator()(const T1& y, const T2& x) const {
+			using R = std::common_type_t<T1, T2>;
+			return std::atan2(static_cast<R>(y), static_cast<R>(x));
+		}
+	};
+
 	struct floor_divide_fun {
 		template <class T1, class T2>
 		constexpr auto operator()(T1 a, T2 b) const {
@@ -605,7 +616,7 @@ namespace va::vfunc::impl {
 	IMPLEMENT_UNARY_VFUNC(asin, xt::asin(va::promote::to_num(a)))
 	IMPLEMENT_UNARY_VFUNC(acos, xt::acos(va::promote::to_num(a)))
 	IMPLEMENT_UNARY_VFUNC(atan, xt::detail::make_xfunction<va::op::atan_fun>(va::promote::to_num(a)))
-	IMPLEMENT_BINARY_VFUNC(atan2, xt::atan2(va::promote::to_num(a), va::promote::to_num(b)))
+	IMPLEMENT_BINARY_VFUNC(atan2, xt::detail::make_xfunction<va::op::atan2_fun>(va::promote::to_num(a), va::promote::to_num(b)))
 	IMPLEMENT_UNARY_VFUNC(sinh, xt::sinh(va::promote::to_num(a)))
 	IMPLEMENT_UNARY_VFUNC(cosh, xt::cosh(va::promote::to_num(a)))
 	IMPLEMENT_UNARY_VFUNC(tanh, xt::tanh(va::promote::to_num(a)))

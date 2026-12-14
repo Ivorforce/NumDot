@@ -35,50 +35,50 @@ namespace numdot {
 
 	template <>
 	struct VariantAsArray<godot::Vector2i> {
-		static const auto& get(const godot::Vector2i& v) { return v.coord; }
-		static auto& get(godot::Vector2i& v) { return v.coord; }
+		static const auto& get(const godot::Vector2i& v) { return reinterpret_cast<const int32_t(&)[2]>(v); }
+		static auto& get(godot::Vector2i& v) { return reinterpret_cast<int32_t(&)[2]>(v); }
 	};
 
 	template <>
 	struct VariantAsArray<godot::Vector3i> {
-		static const auto& get(const godot::Vector3i& v) { return v.coord; }
-		static auto& get(godot::Vector3i& v) { return v.coord; }
+		static const auto& get(const godot::Vector3i& v) { return reinterpret_cast<const int32_t(&)[3]>(v); }
+		static auto& get(godot::Vector3i& v) { return reinterpret_cast<int32_t(&)[3]>(v); }
 	};
 
 	template <>
 	struct VariantAsArray<godot::Vector4i> {
-		static const auto& get(const godot::Vector4i& v) { return v.coord; }
-		static auto& get(godot::Vector4i& v) { return v.coord; }
+		static const auto& get(const godot::Vector4i& v) { return reinterpret_cast<const int32_t(&)[4]>(v); }
+		static auto& get(godot::Vector4i& v) { return reinterpret_cast<int32_t(&)[4]>(v); }
 	};
 
 	template <>
 	struct VariantAsArray<godot::Vector2> {
-		static const auto& get(const godot::Vector2& v) { return v.coord; }
-		static auto& get(godot::Vector2& v) { return v.coord; }
+		static const auto& get(const godot::Vector2& v) { return reinterpret_cast<const real_t(&)[2]>(v); }
+		static auto& get(godot::Vector2& v) { return reinterpret_cast<real_t(&)[2]>(v); }
 	};
 
 	template <>
 	struct VariantAsArray<godot::Vector3> {
-		static const auto& get(const godot::Vector3& v) { return v.coord; }
-		static auto& get(godot::Vector3& v) { return v.coord; }
+		static const auto& get(const godot::Vector3& v) { return reinterpret_cast<const real_t(&)[3]>(v); }
+		static auto& get(godot::Vector3& v) { return reinterpret_cast<real_t(&)[3]>(v); }
 	};
 
 	template <>
 	struct VariantAsArray<godot::Vector4> {
-		static const auto& get(const godot::Vector4& v) { return v.coord; }
-		static auto& get(godot::Vector4& v) { return v.coord; }
+		static const auto& get(const godot::Vector4& v) { return reinterpret_cast<const real_t(&)[4]>(v); }
+		static auto& get(godot::Vector4& v) { return reinterpret_cast<real_t(&)[4]>(v); }
 	};
 
 	template <>
 	struct VariantAsArray<godot::Color> {
-		static const auto& get(const godot::Color& v) { return v.components; }
-		static auto& get(godot::Color& v) { return v.components; }
+		static const auto& get(const godot::Color& v) { return reinterpret_cast<const float(&)[4]>(v); }
+		static auto& get(godot::Color& v) { return reinterpret_cast<float(&)[4]>(v); }
 	};
 
 	template <>
 	struct VariantAsArray<godot::Quaternion> {
-		static const auto& get(const godot::Quaternion& v) { return v.components; }
-		static auto& get(godot::Quaternion& v) { return v.components; }
+		static const auto& get(const godot::Quaternion& v) { return reinterpret_cast<const real_t(&)[4]>(v); }
+		static auto& get(godot::Quaternion& v) { return reinterpret_cast<real_t(&)[4]>(v); }
 	};
 
 	template <>

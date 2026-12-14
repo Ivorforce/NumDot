@@ -670,10 +670,6 @@ std::shared_ptr<va::VArray> ndarray_as_dtype(const NDArray& ndarray, const va::D
 	return va::copy_as_dtype(va::store::default_allocator, ndarray.array->data, dtype);
 }
 
-static bool _variant_is_ndarray(const Variant& v) {
-	return v.get_type() == Variant::OBJECT && Object::cast_to<NDArray>(v) != nullptr;
-}
-
 // Kinds in promotion order: bool < integer < real < complex.
 enum class PromotionKind { Bool, Integer, Real, Complex, None };
 
@@ -732,12 +728,13 @@ void variants_as_arrays_weak(
 	std::shared_ptr<va::VArray>* out_arrays,
 	const std::size_t n
 ) {
-	// First pass: find a peer NDArray to source the dtype from.
-	std::shared_ptr<va::VArray> peer;
+	// First pass: unwrap NDArrays, and pick the first as the peer to source the dtype from.
+	const va::VArray* peer = nullptr;
 	for (std::size_t i = 0; i < n; ++i) {
-		if (_variant_is_ndarray(*in_variants[i])) {
-			out_arrays[i] = variant_as_array(*in_variants[i]);
-			if (!peer) peer = out_arrays[i];
+		if (in_variants[i]->get_type() != Variant::OBJECT) continue;
+		if (const auto ndarray = Object::cast_to<NDArray>(*in_variants[i])) {
+			out_arrays[i] = ndarray->array;
+			if (!peer) peer = out_arrays[i].get();
 		}
 	}
 	// Second pass: convert remaining operands. Weak scalars borrow the peer's

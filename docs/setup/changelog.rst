@@ -25,6 +25,7 @@ Version 0.13 - 2026-12-14
 - ``NDArray.get`` and ``NDArray.set`` are renamed to ``get_at`` and ``set_at``, with the same arguments. Godot 4.8 no longer allows the old names, because they clash with ``Object.get`` and ``Object.set``. They are deprecated, but still work on Godot 4.7 and older.
 - Android builds are 16 KB page-aligned, as required by Google Play for apps targeting newer Android versions.
 - Combining an integer array with a GDScript ``float`` now gives a ``float64`` result, like numpy. ``nd.multiply(int_arr, 0.5)`` used to multiply by ``0``. Similarly, ``Bool`` arrays combined with an ``int`` or ``float`` are no longer limited to ``Bool`` values. Other cases are unchanged, e.g. ``nd.add(uint8_arr, 5)`` stays ``uint8``.
+- Operations are faster on small arrays. For example, ``nd.add`` on arrays with few elements takes about 20% less time.
 
 **Fixed**
 

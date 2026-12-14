@@ -3,8 +3,11 @@ name: "Export Demo and deploy to Itch.io"
 permissions: read-all
 
 on:
-  workflow_call:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "NumDot release to use, e.g. v0.13"
+        required: true
 
 env:
   GODOT_VERSION: 4.3
@@ -38,15 +41,15 @@ jobs:
         run: |
           rm -rf addons
 
-      # Download the relevant NumDot version.
-      - name: Download Artifact
-        uses: actions/download-artifact@v8
-        with:
-          # TODO Can we automate choosing the run ID?
-          run-id: ${{ vars.numdot_demo_run_id }}
-          name: NumDot-all
-          path: demo/addons
-          github-token: ${{ github.token }}
+      # The release zip contains addons/numdot.
+      - name: Download NumDot release
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          wget -nv -O numdot.zip "https://github.com/${{ github.repository }}/releases/download/${TAG}/NumDot-${TAG}.zip"
+          unzip -q numdot.zip -d demo
+          rm numdot.zip
+          test -f demo/addons/numdot/numdot.gdextension
 
       - name: Web Build
         working-directory: demo

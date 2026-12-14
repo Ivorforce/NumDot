@@ -40,12 +40,12 @@ NumDot arrays can be indexed and sliced similarly to godot Arrays, but with more
 .. code-block:: gdscript
 
     # Indexing
-    print(arr1.get(0))         # Outputs: 1
-    print(arr2.get(1, 1))      # Outputs: 4
+    print(arr1.get_at(0))         # Outputs: 1
+    print(arr2.get_at(1, 1))      # Outputs: 4
 
     # Slicing
-    print(arr1.get(nd.range(1, 4)))   # Outputs: { 2, 3, 4 }
-    print(arr2.get(&":", 1))          # Outputs: { 2, 4, 6 }
+    print(arr1.get_at(nd.range(1, 4)))   # Outputs: { 2, 3, 4 }
+    print(arr2.get_at(&":", 1))          # Outputs: { 2, 4, 6 }
 
 Common Operations
 -----------------

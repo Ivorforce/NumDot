@@ -66,8 +66,14 @@ void NDArray::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("_iter_get"), &NDArray::_iter_get);
 	ClassDB::bind_method(D_METHOD("_iter_next"), &NDArray::_iter_next);
 
-	numdot::bind_vararg_method(numdot::VD_METHOD("set", PropertyInfo(Variant::NIL, "value")), &NDArray::set);
-	numdot::bind_vararg_method(numdot::VD_METHOD("get"), &NDArray::get);
+	numdot::bind_vararg_method(numdot::VD_METHOD("set_at", PropertyInfo(Variant::NIL, "value")), &NDArray::set_at);
+	numdot::bind_vararg_method(numdot::VD_METHOD("get_at"), &NDArray::get_at);
+	// Deprecated aliases. They shadow Object.set and Object.get, which Godot 4.8+ refuses to register.
+	const auto& godot_version = godot::gdextension_interface::godot_version;
+	if (godot_version.major == 4 && godot_version.minor < 8) {
+		numdot::bind_vararg_method(numdot::VD_METHOD("set", PropertyInfo(Variant::NIL, "value")), &NDArray::set_at);
+		numdot::bind_vararg_method(numdot::VD_METHOD("get"), &NDArray::get_at);
+	}
 	numdot::bind_vararg_method(numdot::VD_METHOD("get_bool"), &NDArray::get_bool);
 	numdot::bind_vararg_method(numdot::VD_METHOD("get_int"), &NDArray::get_int);
 	numdot::bind_vararg_method(numdot::VD_METHOD("get_float"), &NDArray::get_float);
@@ -410,8 +416,8 @@ inline void set_vdata_variant(va::VData& data, const Variant& value) {
 	}
 }
 
-void NDArray::set(const Variant** args, GDExtensionInt arg_count, GDExtensionCallError& error) {
-	ERR_FAIL_COND_MSG(arg_count < 1, "At least one argument must be passed to NDarray->set(). Ignoring assignment.");
+void NDArray::set_at(const Variant** args, GDExtensionInt arg_count, GDExtensionCallError& error) {
+	ERR_FAIL_COND_MSG(arg_count < 1, "At least one argument must be passed to NDArray.set_at(). Ignoring assignment.");
 
 	try {
 		const Variant& value = *args[0];
@@ -498,7 +504,7 @@ std::shared_ptr<va::VArray> get_varray(const std::shared_ptr<va::VArray>& array,
 	}, variants_to_slice_variant(args, arg_count, error));
 }
 
-Ref<NDArray> NDArray::get(const Variant** args, GDExtensionInt arg_count, GDExtensionCallError& error) {
+Ref<NDArray> NDArray::get_at(const Variant** args, GDExtensionInt arg_count, GDExtensionCallError& error) {
 	try {
 		return { memnew(NDArray(get_varray(array, args, arg_count, error))) };
 	}

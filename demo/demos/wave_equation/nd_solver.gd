@@ -17,22 +17,22 @@ func initialize() -> void:
 	rng = nd.range(1, params.num_points + 1)
 	
 	# initial condition
-	u.set(nd.array(params.u), rng)
-	uprev.set(nd.array(params.uprev), rng)
+	u.set_at(nd.array(params.u), rng)
+	uprev.set_at(nd.array(params.uprev), rng)
 
 func simulation_step(delta: float) -> void:
 	var rsq = (params.wave_speed * (1/params.frame_rate/params.num_steps_per_frame) / params.dx)**2
 	
 	for i in params.num_steps_per_frame:
-		tmp.set(
+		tmp.set_at(
 			nd.add(
-				nd.subtract(nd.multiply(2 * (1 - rsq), u.get(rng)), uprev.get(rng)), 
-				nd.multiply(rsq, nd.add(u.get(nd.from(2)), u.get(nd.to(params.num_points))))
+				nd.subtract(nd.multiply(2 * (1 - rsq), u.get_at(rng)), uprev.get_at(rng)), 
+				nd.multiply(rsq, nd.add(u.get_at(nd.from(2)), u.get_at(nd.to(params.num_points))))
 			), rng)
 		
 		# boundary condition
-		if params.bc_left: tmp.set(tmp.get(1), 0)
-		if params.bc_right: tmp.set(tmp.get(params.num_points), params.num_points+1)
+		if params.bc_left: tmp.set_at(tmp.get_at(1), 0)
+		if params.bc_right: tmp.set_at(tmp.get_at(params.num_points), params.num_points+1)
 
 		uprev = u
 		u = nd.array(tmp) # copy

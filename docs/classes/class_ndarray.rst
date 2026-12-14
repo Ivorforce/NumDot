@@ -208,6 +208,8 @@ Methods
    +------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------+
    | :ref:`NDArray<class_NDArray>`                              | :ref:`get<class_NDArray_method_get>`\ (\ ...\ ) |const| |vararg|                                                                                                 |
    +------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+   | :ref:`NDArray<class_NDArray>`                              | :ref:`get_at<class_NDArray_method_get_at>`\ (\ ...\ ) |const| |vararg|                                                                                           |
+   +------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------+
    | ``Basis``                                                  | :ref:`get_basis<class_NDArray_method_get_basis>`\ (\ ...\ ) |const| |vararg|                                                                                     |
    +------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------+
    | ``bool``                                                   | :ref:`get_bool<class_NDArray_method_get_bool>`\ (\ ...\ ) |const| |vararg|                                                                                       |
@@ -237,6 +239,8 @@ Methods
    | ``Vector4i``                                               | :ref:`get_vector4i<class_NDArray_method_get_vector4i>`\ (\ ...\ ) |const| |vararg|                                                                               |
    +------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------+
    | |void|                                                     | :ref:`set<class_NDArray_method_set>`\ (\ value\: ``Variant``, ...\ ) |const| |vararg|                                                                            |
+   +------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+   | |void|                                                     | :ref:`set_at<class_NDArray_method_set_at>`\ (\ value\: ``Variant``, ...\ ) |const| |vararg|                                                                      |
    +------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------+
    | :ref:`NDArray<class_NDArray>`                              | :ref:`squeeze<class_NDArray_method_squeeze>`\ (\ ) |const|                                                                                                       |
    +------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------+
@@ -1558,6 +1562,20 @@ Return a copy of the array collapsed into one dimension.
 
 :ref:`NDArray<class_NDArray>` **get**\ (\ ...\ ) |const| |vararg| :ref:`🔗<class_NDArray_method_get>`
 
+**Deprecated:** Use :ref:`get_at()<class_NDArray_method_get_at>` instead. Not available on Godot 4.8 and later.
+
+Old name of :ref:`get_at()<class_NDArray_method_get_at>`.
+
+.. rst-class:: classref-item-separator
+
+----
+
+.. _class_NDArray_method_get_at:
+
+.. rst-class:: classref-method
+
+:ref:`NDArray<class_NDArray>` **get_at**\ (\ ...\ ) |const| |vararg| :ref:`🔗<class_NDArray_method_get_at>`
+
 Indexes into the array, and return the resulting tensor.
 
 If the index is a single boolean array, it is treated as a mask.
@@ -1576,7 +1594,7 @@ If the index is a single integer array, it is treated as an index list.
 
 Indexes into the array, and return the resulting tensor as a Basis, if the shape is compatible.
 
-See :ref:`get()<class_NDArray_method_get>` for documentation of slicing.
+See :ref:`get_at()<class_NDArray_method_get_at>` for documentation of slicing.
 
 .. rst-class:: classref-item-separator
 
@@ -1604,7 +1622,7 @@ Errors if the index does not yield a single value.
 
 Indexes into the array, and return the resulting tensor as a Color, if the shape is compatible.
 
-See :ref:`get()<class_NDArray_method_get>` for documentation of slicing.
+See :ref:`get_at()<class_NDArray_method_get_at>` for documentation of slicing.
 
 .. rst-class:: classref-item-separator
 
@@ -1646,7 +1664,7 @@ Errors if the index does not yield a single value.
 
 Indexes into the array, and return the resulting tensor as a Plane, if the shape is compatible.
 
-See :ref:`get()<class_NDArray_method_get>` for documentation of slicing.
+See :ref:`get_at()<class_NDArray_method_get_at>` for documentation of slicing.
 
 .. rst-class:: classref-item-separator
 
@@ -1660,7 +1678,7 @@ See :ref:`get()<class_NDArray_method_get>` for documentation of slicing.
 
 Indexes into the array, and return the resulting tensor as a Projection, if the shape is compatible.
 
-See :ref:`get()<class_NDArray_method_get>` for documentation of slicing.
+See :ref:`get_at()<class_NDArray_method_get_at>` for documentation of slicing.
 
 .. rst-class:: classref-item-separator
 
@@ -1674,7 +1692,7 @@ See :ref:`get()<class_NDArray_method_get>` for documentation of slicing.
 
 Indexes into the array, and return the resulting tensor as a Quaternion, if the shape is compatible.
 
-See :ref:`get()<class_NDArray_method_get>` for documentation of slicing.
+See :ref:`get_at()<class_NDArray_method_get_at>` for documentation of slicing.
 
 .. rst-class:: classref-item-separator
 
@@ -1688,7 +1706,7 @@ See :ref:`get()<class_NDArray_method_get>` for documentation of slicing.
 
 Indexes into the array, and return the resulting tensor as a Vector2, if the shape is compatible.
 
-See :ref:`get()<class_NDArray_method_get>` for documentation of slicing.
+See :ref:`get_at()<class_NDArray_method_get_at>` for documentation of slicing.
 
 .. rst-class:: classref-item-separator
 
@@ -1702,7 +1720,7 @@ See :ref:`get()<class_NDArray_method_get>` for documentation of slicing.
 
 Indexes into the array, and return the resulting tensor as a Vector2i, if the shape is compatible.
 
-See :ref:`get()<class_NDArray_method_get>` for documentation of slicing.
+See :ref:`get_at()<class_NDArray_method_get_at>` for documentation of slicing.
 
 .. rst-class:: classref-item-separator
 
@@ -1716,7 +1734,7 @@ See :ref:`get()<class_NDArray_method_get>` for documentation of slicing.
 
 Indexes into the array, and return the resulting tensor as a Vector3, if the shape is compatible.
 
-See :ref:`get()<class_NDArray_method_get>` for documentation of slicing.
+See :ref:`get_at()<class_NDArray_method_get_at>` for documentation of slicing.
 
 .. rst-class:: classref-item-separator
 
@@ -1730,7 +1748,7 @@ See :ref:`get()<class_NDArray_method_get>` for documentation of slicing.
 
 Indexes into the array, and return the resulting tensor as a Vector3i, if the shape is compatible.
 
-See :ref:`get()<class_NDArray_method_get>` for documentation of slicing.
+See :ref:`get_at()<class_NDArray_method_get_at>` for documentation of slicing.
 
 .. rst-class:: classref-item-separator
 
@@ -1744,7 +1762,7 @@ See :ref:`get()<class_NDArray_method_get>` for documentation of slicing.
 
 Indexes into the array, and return the resulting tensor as a Vector4, if the shape is compatible.
 
-See :ref:`get()<class_NDArray_method_get>` for documentation of slicing.
+See :ref:`get_at()<class_NDArray_method_get_at>` for documentation of slicing.
 
 .. rst-class:: classref-item-separator
 
@@ -1758,7 +1776,7 @@ See :ref:`get()<class_NDArray_method_get>` for documentation of slicing.
 
 Indexes into the array, and return the resulting tensor as a Vector4i, if the shape is compatible.
 
-See :ref:`get()<class_NDArray_method_get>` for documentation of slicing.
+See :ref:`get_at()<class_NDArray_method_get_at>` for documentation of slicing.
 
 .. rst-class:: classref-item-separator
 
@@ -1769,6 +1787,20 @@ See :ref:`get()<class_NDArray_method_get>` for documentation of slicing.
 .. rst-class:: classref-method
 
 |void| **set**\ (\ value\: ``Variant``, ...\ ) |const| |vararg| :ref:`🔗<class_NDArray_method_set>`
+
+**Deprecated:** Use :ref:`set_at()<class_NDArray_method_set_at>` instead. Not available on Godot 4.8 and later.
+
+Old name of :ref:`set_at()<class_NDArray_method_set_at>`.
+
+.. rst-class:: classref-item-separator
+
+----
+
+.. _class_NDArray_method_set_at:
+
+.. rst-class:: classref-method
+
+|void| **set_at**\ (\ value\: ``Variant``, ...\ ) |const| |vararg| :ref:`🔗<class_NDArray_method_set_at>`
 
 Indexes into the array, sets the element to the given value.
 

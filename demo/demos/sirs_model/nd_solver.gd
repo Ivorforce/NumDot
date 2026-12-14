@@ -15,11 +15,11 @@ func initialize() -> void:
 	var grid_size := [params.N, params.N]
 	
 	grid_time_since_infection = nd.zeros(grid_size, nd.Int64)
-	grid_time_since_infection.set(params.tau0 + 1)
+	grid_time_since_infection.set_at(params.tau0 + 1)
 	grid_can_infect_neighbor = nd.zeros(grid_size, nd.Bool)
 	grid_is_infectable = nd.zeros(grid_size, nd.Bool)
 	grid_infected_neighbor_count = nd.zeros(grid_size, nd.Int64)
-	grid_infected_neighbor_count_inner = grid_infected_neighbor_count.get(nd.range(1, -1), nd.range(1, -1))
+	grid_infected_neighbor_count_inner = grid_infected_neighbor_count.get_at(nd.range(1, -1), nd.range(1, -1))
 	grid_infected_neighbor_ratio = nd.zeros(grid_size, nd.Float64)
 	grid_new_infected_this_step = nd.zeros(grid_size, nd.Bool)
 	
@@ -41,7 +41,7 @@ func simulation_step() -> void:
 	grid_new_infected_this_step.assign_less(rng.random(grid_time_since_infection.shape), grid_infected_neighbor_ratio)
 	grid_new_infected_this_step.assign_logical_and(grid_new_infected_this_step, grid_is_infectable)
 	
-	grid_time_since_infection.set(0, grid_new_infected_this_step)
+	grid_time_since_infection.set_at(0, grid_new_infected_this_step)
 	
 	# Time Pass
 	grid_time_since_infection.assign_add(grid_time_since_infection, 1)
@@ -59,7 +59,7 @@ func on_draw() -> void:
 	params.update_texture()
 
 func place_random() -> void:
-	grid_time_since_infection.set(0, randi_range(1, params.N-2), randi_range(1, params.N-2))
+	grid_time_since_infection.set_at(0, randi_range(1, params.N-2), randi_range(1, params.N-2))
 
 func set_border_color() -> void:
 	for i in params.N:

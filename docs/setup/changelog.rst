@@ -19,6 +19,7 @@ Upcoming Changes (main branch)
 
 **Changed**
 
+- ``NDArray.get`` and ``NDArray.set`` are renamed to ``get_at`` and ``set_at``, with the same arguments. Godot 4.8 no longer allows the old names, because they clash with ``Object.get`` and ``Object.set``. They are deprecated, but still work on Godot 4.7 and older.
 - Android builds are 16 KB page-aligned, as required by Google Play for apps targeting newer Android versions.
 
 **Fixed**

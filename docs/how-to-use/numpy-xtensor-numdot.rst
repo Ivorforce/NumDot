@@ -11,7 +11,7 @@ Fundamental Comparison
 
 - NumDot functions always return tensors, to avoid accidentally promoting dtypes. NumPy returned types like ``np.float32`` can be used like primitive numbers.
 - NumDot does not overload operators like ``+`` and ``*``, due to a `gdscript limitation <https://github.com/godotengine/godot-proposals/issues/8383>`_.
-- NumDot does not support subscripts (``a[start:stop:step]``, due to a `gdscript limitation <https://github.com/Ivorforce/NumDot/issues/6>`_. Instead, use ``a.get(nd.range(start, stop, step)``.
+- NumDot does not support subscripts (``a[start:stop:step]``, due to a `gdscript limitation <https://github.com/Ivorforce/NumDot/issues/6>`_. Instead, use ``a.get_at(nd.range(start, stop, step)``.
 - NumPy supports keyword arguments. NumDot only supports ordered arguments, due to a `gdscript limitation <https://github.com/Ivorforce/NumDot/issues/10>`_.
 - ``xtensor`` operations are lazy views. NumPy and NumDot operations evaluate immediately, with the exception of strideable views.
 

@@ -633,7 +633,13 @@
 				Return a copy of the array collapsed into one dimension.
 			</description>
 		</method>
-		<method name="get" qualifiers="const vararg">
+		<method name="get" qualifiers="const vararg" deprecated="Use [method get_at] instead. Not available on Godot 4.8 and later.">
+			<return type="NDArray" />
+			<description>
+				Old name of [method get_at].
+			</description>
+		</method>
+		<method name="get_at" qualifiers="const vararg">
 			<return type="NDArray" />
 			<description>
 				Indexes into the array, and return the resulting tensor.
@@ -645,7 +651,7 @@
 			<return type="Basis" />
 			<description>
 				Indexes into the array, and return the resulting tensor as a Basis, if the shape is compatible.
-				See [method get] for documentation of slicing.
+				See [method get_at] for documentation of slicing.
 			</description>
 		</method>
 		<method name="get_bool" qualifiers="const vararg">
@@ -659,7 +665,7 @@
 			<return type="Color" />
 			<description>
 				Indexes into the array, and return the resulting tensor as a Color, if the shape is compatible.
-				See [method get] for documentation of slicing.
+				See [method get_at] for documentation of slicing.
 			</description>
 		</method>
 		<method name="get_float" qualifiers="const vararg">
@@ -680,66 +686,73 @@
 			<return type="Plane" />
 			<description>
 				Indexes into the array, and return the resulting tensor as a Plane, if the shape is compatible.
-				See [method get] for documentation of slicing.
+				See [method get_at] for documentation of slicing.
 			</description>
 		</method>
 		<method name="get_projection" qualifiers="const vararg">
 			<return type="Projection" />
 			<description>
 				Indexes into the array, and return the resulting tensor as a Projection, if the shape is compatible.
-				See [method get] for documentation of slicing.
+				See [method get_at] for documentation of slicing.
 			</description>
 		</method>
 		<method name="get_quaternion" qualifiers="const vararg">
 			<return type="Quaternion" />
 			<description>
 				Indexes into the array, and return the resulting tensor as a Quaternion, if the shape is compatible.
-				See [method get] for documentation of slicing.
+				See [method get_at] for documentation of slicing.
 			</description>
 		</method>
 		<method name="get_vector2" qualifiers="const vararg">
 			<return type="Vector2" />
 			<description>
 				Indexes into the array, and return the resulting tensor as a Vector2, if the shape is compatible.
-				See [method get] for documentation of slicing.
+				See [method get_at] for documentation of slicing.
 			</description>
 		</method>
 		<method name="get_vector2i" qualifiers="const vararg">
 			<return type="Vector2i" />
 			<description>
 				Indexes into the array, and return the resulting tensor as a Vector2i, if the shape is compatible.
-				See [method get] for documentation of slicing.
+				See [method get_at] for documentation of slicing.
 			</description>
 		</method>
 		<method name="get_vector3" qualifiers="const vararg">
 			<return type="Vector3" />
 			<description>
 				Indexes into the array, and return the resulting tensor as a Vector3, if the shape is compatible.
-				See [method get] for documentation of slicing.
+				See [method get_at] for documentation of slicing.
 			</description>
 		</method>
 		<method name="get_vector3i" qualifiers="const vararg">
 			<return type="Vector3i" />
 			<description>
 				Indexes into the array, and return the resulting tensor as a Vector3i, if the shape is compatible.
-				See [method get] for documentation of slicing.
+				See [method get_at] for documentation of slicing.
 			</description>
 		</method>
 		<method name="get_vector4" qualifiers="const vararg">
 			<return type="Vector4" />
 			<description>
 				Indexes into the array, and return the resulting tensor as a Vector4, if the shape is compatible.
-				See [method get] for documentation of slicing.
+				See [method get_at] for documentation of slicing.
 			</description>
 		</method>
 		<method name="get_vector4i" qualifiers="const vararg">
 			<return type="Vector4i" />
 			<description>
 				Indexes into the array, and return the resulting tensor as a Vector4i, if the shape is compatible.
-				See [method get] for documentation of slicing.
+				See [method get_at] for documentation of slicing.
 			</description>
 		</method>
-		<method name="set" qualifiers="const vararg">
+		<method name="set" qualifiers="const vararg" deprecated="Use [method set_at] instead. Not available on Godot 4.8 and later.">
+			<return type="void" />
+			<param index="0" name="value" type="Variant" />
+			<description>
+				Old name of [method set_at].
+			</description>
+		</method>
+		<method name="set_at" qualifiers="const vararg">
 			<return type="void" />
 			<param index="0" name="value" type="Variant" />
 			<description>

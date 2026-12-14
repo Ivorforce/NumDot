@@ -95,6 +95,13 @@ if ARGUMENTS.get("use_hot_reload", None) is None:
 # api_version is the default Godot version to target. It should match compatibility_minimum in numdot.gdextension.
 godot_cpp_env = SConscript("godot-cpp/SConstruct", {"customs": customs, "api_version": "4.3"})
 
+if godot_cpp_env["platform"] == "web":
+    # godot-cpp adds -fwasm-exceptions when exceptions are enabled. Official Godot web templates are built without it,
+    # so they don't provide the __cpp_exception tag, and the library would fail to load.
+    # Flags are expanded at build time, so this also applies to godot-cpp's own objects.
+    for flags in ("CCFLAGS", "LINKFLAGS"):
+        godot_cpp_env[flags] = [flag for flag in godot_cpp_env[flags] if flag != "-fwasm-exceptions"]
+
 env = godot_cpp_env.Clone()
 for opt in opts.options:
     if opt.key in options_env:

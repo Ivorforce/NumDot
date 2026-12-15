@@ -10,8 +10,13 @@ Here you will find the release notes for each version of the library. Each secti
    :local:
    :backlinks: none
 
-.. Upcoming Changes (main branch)
-.. ------------------------------
+Upcoming Changes (main branch)
+------------------------------
+
+**Fixed**
+
+- NumDot loads on 32-bit Android devices (``arm32`` and ``x86_32``).
+- Linux ``arm32`` libraries are no longer included. They were actually 64-bit, and never worked.
 
 Version 0.13 - 2026-12-14
 -------------------------
